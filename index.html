@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>A little sky for you</title>
+<meta name="claude:search" content="A romantic mobile page to send to a partner. Tap stars to reveal reasons you are loved and draw a heart constellation, then open letters for different moods. Deep blue night sky with warm gold stars.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#17204a;--deep:#0e1533;--gold:#ffd58a;--rose:#ff8fa8;--text:#f6f1ff;--paper:#fff6e6;--ink:#2a2346;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--deep)}
+body{margin:0;background:linear-gradient(var(--deep),var(--sky) 60%,#4a2f63);color:var(--text);font:17px/1.6 Nunito,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:36px 20px 60px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0 0 8px}
+h1{font-size:2.4rem}h2{font-size:1.6rem;margin-top:56px}
+#sky{display:block;width:100%;touch-action:manipulation}
+.star{cursor:pointer;outline:none}
+.star text{font-size:22px;fill:var(--gold);text-anchor:middle;dominant-baseline:central}
+.star.on text{fill:var(--rose)}
+.star:focus-visible circle{stroke:var(--text)}
+#line{fill:none;stroke:var(--rose);stroke-width:2;stroke-linejoin:round;transition:fill 1s}
+#line.done{fill:#ff8fa833}
+#note{min-height:5.5em;font-family:Fraunces,Georgia,serif;font-size:1.25rem}
+details{background:var(--paper);color:var(--ink);border-radius:6px;margin:14px 0;text-align:left}
+summary{padding:18px 20px;font-weight:700;cursor:pointer;list-style:none}
+summary::after{content:"💌";float:right}
+details p{margin:0;padding:0 20px 20px;font-family:Fraunces,Georgia,serif}
+button{font:700 1.05rem Nunito,sans-serif;background:var(--gold);color:var(--ink);border:0;border-radius:99px;padding:15px 30px;cursor:pointer}
+.heart{position:fixed;top:-40px;pointer-events:none;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
+body.play{background:#ffe45c;color:#2a2346}
+html:has(body.play){background:#ffe45c}
+#field{position:relative;height:340px;background:#fff;border:4px solid #2a2346;border-radius:28px;box-shadow:8px 8px 0 #ff6f91}
+#bauni{position:absolute;left:40%;top:40%;width:68px;height:68px;padding:0;font-size:38px;background:#8ee3ff;border:3px solid #2a2346;transition:left .25s,top .25s}
+#cert{margin-top:28px;padding:20px;background:#fff;border:6px double #2a2346}
+#cert h2{margin-top:0}
+@media(prefers-reduced-motion:reduce){.heart{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<p>Every star holds one reason. Tap them all.</p>
+<svg id="sky" viewBox="0 0 320 300" aria-label="Stars forming a heart"><polyline id="line"/></svg>
+<p id="note" aria-live="polite"></p>
+<p id="days"></p>
+<h2>Official Bauni height check</h2>
+<p id="height" aria-live="polite">Stand very straight, Prashu.</p>
+<button id="measure">Measure me</button>
+<h2>Her other official names</h2>
+<p>Bauni, Baunesh, Pudki, Chhoti, Pocket Rocket, Travel-size Girlfriend.</p>
+<h2>Open when…</h2>
+<div id="letters"></div>
+<h2>One last thing</h2>
+<p id="ask"></p>
+<button id="yes">Send a hug</button>
+<p id="end" aria-live="polite"></p>
+<button id="next" hidden>Go to the next page</button>
+</main>
+<main id="game" hidden>
+<h1>Catch the Bauni!</h1>
+<p id="score" aria-live="polite">She is tiny and fast. Catch her 5 times.</p>
+<div id="field"><button id="bauni" aria-label="Catch Bauni">🐥</button></div>
+<div id="cert" hidden>
+<h2>Certificate of Cuteness</h2>
+<p>Awarded to <b>Prashu (Baunesh)</b> for being the smallest person with the biggest place in my heart.</p>
+<p>Prize: one tight hug and your favourite snack.</p>
+</div>
+<p><button id="back">Back to your sky</button></p>
+</main>
+<script>
+// ===== MAKE IT YOURS: edit only this part =====
+const ME = {
+  her: "Prashu",
+  from: "your favourite person",
+  since: "", // the day you got together, e.g. "2025-03-14"
+  reasons: [
+    "The way your whole face joins in when you laugh.",
+    "You make ordinary days feel like plans.",
+    "You remember the small things I say.",
+    "I can be completely myself with you.",
+    "Your voice is my favourite part of the day.",
+    "You are kind even when nobody is watching.",
+    "Baunesh, so much attitude in such a travel size.",
+    "My bauni, you fit perfectly under my chin."
+  ],
+  letters: {
+    "you can’t reach the top shelf": "Call your official tall person. Payment accepted in hugs only, Baunesh.",
+    "you miss me": "I’m probably missing you too. Call me, even for two minutes.",
+    "you’ve had a bad day": "You don’t have to fix anything tonight. Eat something warm, then tell me all of it.",
+    "you can’t sleep": "Close your eyes and plan our next date. I’ll agree to whatever you pick.",
+    "you doubt yourself": "I’ve seen how hard you try. I’m proud of you, today as much as ever."
+  }
+};
+// ===============================================
+const $ = id => document.getElementById(id);
+$("title").textContent = "Hi, " + ME.her;
+$("ask").textContent = "If this made you smile, come collect a real one. Love, " + ME.from + ".";
+const pts = [[160,85],[220,35],[285,85],[255,175],[160,265],[65,175],[35,85],[100,35]];
+const found = new Set(), NS = "http://www.w3.org/2000/svg";
+pts.forEach(([x,y], i) => {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "star");
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("role", "button");
+  g.setAttribute("aria-label", "Star " + (i+1));
+  g.innerHTML = `<circle cx="${x}" cy="${y}" r="26" fill="transparent"/><text x="${x}" y="${y}">✦</text>`;
+  const open = () => {
+    found.add(i);
+    g.classList.add("on");
+    $("note").textContent = ME.reasons[i];
+    // join neighbouring stars that are both lit
+    let d = pts.map((p, n) => {
+      const m = (n+1) % pts.length;
+      return found.has(n) && found.has(m) ? `M${p}L${pts[m]}` : "";
+    }).join("");
+    if (found.size === pts.length) {
+      $("line").setAttribute("points", [...pts, pts[0]].join(" "));
+      $("line").classList.add("done");
+      $("note").textContent = ME.reasons[i] + " You found them all ❤";
+      path.remove(); rain();
+    } else path.setAttribute("d", d);
+  };
+  g.onclick = open;
+  g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+  $("sky").appendChild(g);
+});
+const path = document.createElementNS(NS, "path");
+path.setAttribute("stroke", "#ff8fa8");
+path.setAttribute("stroke-width", "2");
+$("sky").prepend(path);
+for (const [when, text] of Object.entries(ME.letters)) {
+  const d = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("p");
+  s.textContent = when; p.textContent = text;
+  d.append(s, p); $("letters").appendChild(d);
+}
+if (ME.since) {
+  const n = Math.floor((Date.now() - new Date(ME.since + "T00:00")) / 864e5);
+  $("days").textContent = n + " days of us, and counting.";
+}
+function rain() {
+  for (let i = 0; i < 28; i++) {
+    const h = document.createElement("span");
+    h.className = "heart"; h.textContent = "❤️";
+    h.style.left = Math.random()*94 + "vw";
+    h.style.animationDelay = Math.random()*1.5 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 5500);
+  }
+}
+const results = [
+  "Scanning… scanning… still looking for you.",
+  "Result: 100% bauni. Science has spoken.",
+  "Tiptoes detected. Cheating is not allowed, Baunesh.",
+  "Final result: small height, takes up my whole heart."
+];
+let tries = 0;
+$("measure").onclick = () => {
+  $("height").textContent = results[tries++ % results.length];
+  $("measure").textContent = "Measure again";
+};
+$("yes").onclick = () => { rain(); $("end").textContent = "Now text me a 🤍 so I know to deliver it."; $("next").hidden = false; };
+const show = game => {
+  document.querySelector("main").hidden = game;
+  $("game").hidden = !game;
+  document.body.classList.toggle("play", game);
+  scrollTo(0, 0);
+};
+$("next").onclick = () => show(true);
+$("back").onclick = () => show(false);
+let caught = 0;
+$("bauni").onclick = () => {
+  caught++;
+  if (caught < 5) {
+    $("score").textContent = "Caught " + caught + " of 5. Come back here, bauni!";
+    $("bauni").style.left = Math.random()*75 + "%";
+    $("bauni").style.top = Math.random()*75 + "%";
+  } else {
+    $("score").textContent = "Got you! You’re mine now.";
+    $("field").hidden = true;
+    $("cert").hidden = false;
+    rain();
+  }
+};
+</script>
+</body>
+</html>
